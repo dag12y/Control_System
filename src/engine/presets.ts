@@ -1,0 +1,293 @@
+import { SystemConfig, SystemOrder } from './types';
+
+export interface SystemPreset {
+  id: string;
+  order: SystemOrder;
+  name: string;
+  description: string;
+  apply: (current: SystemConfig) => SystemConfig;
+}
+
+export const DEFAULT_SYSTEM_CONFIG: SystemConfig = {
+  id: 'default',
+  name: 'Standard Second-Order',
+  order: 2,
+  firstOrder: {
+    K: 1,
+    tau: 1,
+  },
+  secondOrder: {
+    K: 1,
+    wn: 2,
+    zeta: 0.5,
+  },
+  thirdOrder: {
+    inputMode: 'poles',
+    b0: 6,
+    a2: 6,
+    a1: 11,
+    a0: 6,
+    polePattern: 'three_real',
+    p1: -1,
+    p2: -2,
+    p3: -3,
+    complexRe: -1,
+    complexIm: 2,
+    gainMode: 'dc_gain',
+    dcGain: 1,
+  },
+};
+
+export const SYSTEM_PRESETS: SystemPreset[] = [
+  // First-order presets
+  {
+    id: 'fo_fast',
+    order: 1,
+    name: 'Fast Stable Response',
+    description: 'K = 1, τ = 0.25 s (p = −4)',
+    apply: (cur) => ({
+      ...cur,
+      order: 1,
+      name: 'Fast 1st-Order',
+      firstOrder: { K: 1, tau: 0.25 },
+    }),
+  },
+  {
+    id: 'fo_slow',
+    order: 1,
+    name: 'Slow Stable Response',
+    description: 'K = 1, τ = 3 s (p = −0.333)',
+    apply: (cur) => ({
+      ...cur,
+      order: 1,
+      name: 'Slow 1st-Order',
+      firstOrder: { K: 1, tau: 3 },
+    }),
+  },
+  {
+    id: 'fo_unstable',
+    order: 1,
+    name: 'Unstable Response',
+    description: 'K = 1, τ = −1 s (p = +1)',
+    apply: (cur) => ({
+      ...cur,
+      order: 1,
+      name: 'Unstable 1st-Order',
+      firstOrder: { K: 1, tau: -1 },
+    }),
+  },
+
+  // Second-order presets
+  {
+    id: 'so_underdamped',
+    order: 2,
+    name: 'Underdamped',
+    description: 'K = 1, ωₙ = 2 rad/s, ζ = 0.5',
+    apply: (cur) => ({
+      ...cur,
+      order: 2,
+      name: 'Underdamped 2nd-Order',
+      secondOrder: { K: 1, wn: 2, zeta: 0.5 },
+    }),
+  },
+  {
+    id: 'so_critical',
+    order: 2,
+    name: 'Critically Damped',
+    description: 'K = 1, ωₙ = 2 rad/s, ζ = 1.0',
+    apply: (cur) => ({
+      ...cur,
+      order: 2,
+      name: 'Critically Damped 2nd-Order',
+      secondOrder: { K: 1, wn: 2, zeta: 1 },
+    }),
+  },
+  {
+    id: 'so_overdamped',
+    order: 2,
+    name: 'Overdamped',
+    description: 'K = 1, ωₙ = 2 rad/s, ζ = 1.6',
+    apply: (cur) => ({
+      ...cur,
+      order: 2,
+      name: 'Overdamped 2nd-Order',
+      secondOrder: { K: 1, wn: 2, zeta: 1.6 },
+    }),
+  },
+  {
+    id: 'so_undamped',
+    order: 2,
+    name: 'Undamped (Marginal)',
+    description: 'K = 1, ωₙ = 2 rad/s, ζ = 0',
+    apply: (cur) => ({
+      ...cur,
+      order: 2,
+      name: 'Undamped 2nd-Order',
+      secondOrder: { K: 1, wn: 2, zeta: 0 },
+    }),
+  },
+  {
+    id: 'so_unstable',
+    order: 2,
+    name: 'Unstable',
+    description: 'K = 1, ωₙ = 2 rad/s, ζ = −0.25',
+    apply: (cur) => ({
+      ...cur,
+      order: 2,
+      name: 'Unstable 2nd-Order',
+      secondOrder: { K: 1, wn: 2, zeta: -0.25 },
+    }),
+  },
+
+  // Third-order presets
+  {
+    id: 'to_distinct_real',
+    order: 3,
+    name: 'Three Distinct Stable Real Poles',
+    description: 'Poles: −1, −2, −3 (DC gain = 1)',
+    apply: (cur) => ({
+      ...cur,
+      order: 3,
+      name: '3rd-Order Distinct Real',
+      thirdOrder: {
+        ...cur.thirdOrder,
+        inputMode: 'poles',
+        polePattern: 'three_real',
+        p1: -1,
+        p2: -2,
+        p3: -3,
+        gainMode: 'dc_gain',
+        dcGain: 1,
+        b0: 6,
+        a2: 6,
+        a1: 11,
+        a0: 6,
+      },
+    }),
+  },
+  {
+    id: 'to_dominant_real',
+    order: 3,
+    name: 'Dominant Real Pole',
+    description: 'Poles: −0.4, −4, −5 (DC gain = 1)',
+    apply: (cur) => ({
+      ...cur,
+      order: 3,
+      name: '3rd-Order Dominant Real',
+      thirdOrder: {
+        ...cur.thirdOrder,
+        inputMode: 'poles',
+        polePattern: 'three_real',
+        p1: -0.4,
+        p2: -4,
+        p3: -5,
+        gainMode: 'dc_gain',
+        dcGain: 1,
+        b0: 8,
+        a2: 9.4,
+        a1: 23.6,
+        a0: 8,
+      },
+    }),
+  },
+  {
+    id: 'to_complex_pair',
+    order: 3,
+    name: 'Complex Conjugate Pair + Real Pole',
+    description: 'Poles: −3, −0.8 ± j2.2 (DC gain = 1)',
+    apply: (cur) => ({
+      ...cur,
+      order: 3,
+      name: '3rd-Order Complex + Real',
+      thirdOrder: {
+        ...cur.thirdOrder,
+        inputMode: 'poles',
+        polePattern: 'real_and_complex',
+        p1: -3,
+        complexRe: -0.8,
+        complexIm: 2.2,
+        gainMode: 'dc_gain',
+        dcGain: 1,
+        b0: 16.44,
+        a2: 4.6,
+        a1: 10.28,
+        a0: 16.44,
+      },
+    }),
+  },
+  {
+    id: 'to_repeated',
+    order: 3,
+    name: 'Repeated Stable Poles',
+    description: 'Triple pole at −2 (DC gain = 1)',
+    apply: (cur) => ({
+      ...cur,
+      order: 3,
+      name: '3rd-Order Repeated Poles',
+      thirdOrder: {
+        ...cur.thirdOrder,
+        inputMode: 'poles',
+        polePattern: 'three_real',
+        p1: -2,
+        p2: -2,
+        p3: -2,
+        gainMode: 'dc_gain',
+        dcGain: 1,
+        b0: 8,
+        a2: 6,
+        a1: 12,
+        a0: 8,
+      },
+    }),
+  },
+  {
+    id: 'to_marginal',
+    order: 3,
+    name: 'Marginally Stable System',
+    description: 'Poles: −2, ±j2 (b₀ = 8)',
+    apply: (cur) => ({
+      ...cur,
+      order: 3,
+      name: '3rd-Order Marginally Stable',
+      thirdOrder: {
+        ...cur.thirdOrder,
+        inputMode: 'poles',
+        polePattern: 'real_and_complex',
+        p1: -2,
+        complexRe: 0,
+        complexIm: 2,
+        gainMode: 'b0',
+        b0: 8,
+        dcGain: 1,
+        a2: 2,
+        a1: 4,
+        a0: 8,
+      },
+    }),
+  },
+  {
+    id: 'to_unstable',
+    order: 3,
+    name: 'Unstable System',
+    description: 'Poles: +0.5, −1 ± j2 (b₀ = 5)',
+    apply: (cur) => ({
+      ...cur,
+      order: 3,
+      name: '3rd-Order Unstable',
+      thirdOrder: {
+        ...cur.thirdOrder,
+        inputMode: 'poles',
+        polePattern: 'real_and_complex',
+        p1: 0.5,
+        complexRe: -1,
+        complexIm: 2,
+        gainMode: 'b0',
+        b0: 5,
+        dcGain: -2,
+        a2: 1.5,
+        a1: 4,
+        a0: -2.5,
+      },
+    }),
+  },
+];

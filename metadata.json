@@ -1,0 +1,6 @@
+{
+  "name": "Time-Domain Analysis Simulator",
+  "description": "Interactive Control Systems Engineering virtual laboratory for exploring pole locations and time-domain responses of first-, second-, and third-order LTI systems.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
