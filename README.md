@@ -2,6 +2,14 @@
 
 An interactive, client-side virtual laboratory for undergraduate **Control Systems Engineering** courses. Students and instructors can explore first-, second-, and third-order Linear Time-Invariant (LTI) systems, manipulate pole locations directly on the complex $s$-plane, apply canonical test inputs, and observe mathematically rigorous time-domain responses in real time.
 
+## Quick start
+
+From the project folder, run `npm install` and then `npm run dev`. Open <http://localhost:3000> and keep the terminal running while using the simulator. Use Node.js 20.19 or later in the 20.x series, or Node.js 22.12 or later.
+
+## Unit-step observations
+
+All three examples have a steady-state gain of 1. The first-order system with a pole at −1 rises smoothly and settles within 2% of 1 in about 3.91 seconds. The second-order system with damping ratio 0.5 and natural frequency 2 rad/s overshoots by 16.3% before settling. The third-order system with poles at −1, −2, and −3 starts with zero slope and approaches 1 without overshoot. Its slowest pole, −1, governs the final approach. See [the full comparison](OBSERVATIONS.md) for other pole configurations and inputs.
+
 ---
 
 ## Objectives
@@ -49,7 +57,7 @@ An interactive, client-side virtual laboratory for undergraduate **Control Syste
 ## Installation & Running Locally
 
 ### Prerequisites
-- Node.js 18+ and npm
+- Node.js matching the quick-start requirement and npm
 
 ### Setup
 
