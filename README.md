@@ -2,6 +2,13 @@
 
 An interactive, client-side virtual laboratory for undergraduate **Control Systems Engineering** courses. Students and instructors can explore first-, second-, and third-order Linear Time-Invariant (LTI) systems, manipulate pole locations directly on the complex $s$-plane, apply canonical test inputs, and observe mathematically rigorous time-domain responses in real time.
 
+## Project Authors
+
+| Name | Student ID |
+| :--- | :--- |
+| DAGM YIBABE | `UG/9395/16` |
+| Ephrem mngesha | `UGR/7790/16` |
+
 ## Quick start
 
 From the project folder, run `npm install` and then `npm run dev`. Open <http://localhost:3000> and keep the terminal running while using the simulator. Use Node.js 20.19 or later in the 20.x series, or Node.js 22.12 or later.
