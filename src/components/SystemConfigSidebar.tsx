@@ -26,7 +26,7 @@ interface SystemConfigSidebarProps {
   onChangeSettings: (next: SimulationSettings) => void;
 }
 
-const InputSignalPreview: React.FC<{
+export const InputSignalPreview: React.FC<{
   type: InputSignalType;
   active: boolean;
 }> = ({ type, active }) => {
@@ -334,7 +334,7 @@ export const SystemConfigSidebar: React.FC<SystemConfigSidebarProps> = ({
               unit="s"
               value={config.firstOrder.tau}
               error={getFieldError('tau')}
-              hint="Negative τ places the pole in the right-half plane (unstable)."
+              hint="Controls response speed. A negative value places the pole in the right-half plane."
               onChange={(tau) =>
                 onChangeConfig({
                   ...config,
@@ -342,6 +342,9 @@ export const SystemConfigSidebar: React.FC<SystemConfigSidebarProps> = ({
                 })
               }
             />
+            <label className="block text-xs text-slate-500">Explore time constant (0.1–5 s)
+              <input aria-label="Explore time constant" type="range" min="0.1" max="5" step="0.05" value={Math.max(0.1, Math.min(5, config.firstOrder.tau))} onChange={(e) => onChangeConfig({ ...config, firstOrder: { ...config.firstOrder, tau: Number(e.target.value) } })} className="w-full accent-sky-600" />
+            </label>
           </div>
         )}
 
@@ -390,6 +393,9 @@ export const SystemConfigSidebar: React.FC<SystemConfigSidebarProps> = ({
                 })
               }
             />
+            <label className="block text-xs text-slate-500">Explore damping (−1 to 2). Lower damping produces more oscillation.
+              <input aria-label="Explore damping ratio" type="range" min="-1" max="2" step="0.05" value={Math.max(-1, Math.min(2, config.secondOrder.zeta))} onChange={(e) => onChangeConfig({ ...config, secondOrder: { ...config.secondOrder, zeta: Number(e.target.value) } })} className="w-full accent-sky-600" />
+            </label>
           </div>
         )}
 
@@ -725,7 +731,8 @@ export const SystemConfigSidebar: React.FC<SystemConfigSidebarProps> = ({
       </section>
 
       {/* Simulation Settings Card */}
-      <section className="bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-3">
+      <details className="bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-3">
+        <summary className="cursor-pointer text-sm font-semibold">Advanced settings</summary>
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-1.5">
             <Sliders className="w-4 h-4 text-sky-600 dark:text-cyan-400" />
@@ -847,7 +854,7 @@ export const SystemConfigSidebar: React.FC<SystemConfigSidebarProps> = ({
             />
           </label>
         </div>
-      </section>
+      </details>
     </aside>
   );
 };

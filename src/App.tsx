@@ -1,15 +1,18 @@
-import { useEffect, useMemo, useState } from 'react';
+import { ChevronDown, GitCompare, SlidersHorizontal } from 'lucide-react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
+import { BeginnerControls } from './components/BeginnerControls';
 import { ComparisonPanel, EvaluatedComparisonItem } from './components/ComparisonPanel';
 import { EducationalAnalysis } from './components/EducationalAnalysis';
 import { HeaderBar } from './components/HeaderBar';
-import { HelpTheoryModal } from './components/HelpTheoryModal';
+import { LandingPage } from './components/LandingPage';
+import { TheoryPage } from './components/TheoryPage';
 import { MathematicalModelPanel } from './components/MathematicalModelPanel';
 import { PerformanceMetricsGrid } from './components/PerformanceMetricsGrid';
 import { SPlanePlot } from './components/SPlanePlot';
 import { StabilityBanner } from './components/StabilityBanner';
 import { SystemConfigSidebar } from './components/SystemConfigSidebar';
-import { TimeResponsePlot } from './components/TimeResponsePlot';
-import { DEFAULT_SYSTEM_CONFIG } from './engine/presets';
+
+import { DEFAULT_SYSTEM_CONFIG, SYSTEM_PRESETS } from './engine/presets';
 import { computeAutoDuration, runSimulation } from './engine/simulator';
 import { resolveSystem } from './engine/stateSpace';
 import {
@@ -17,6 +20,8 @@ import {
   SimulationSettings,
   SystemConfig,
 } from './engine/types';
+
+const TimeResponsePlot = lazy(() => import('./components/TimeResponsePlot').then(module => ({ default: module.TimeResponsePlot })));
 
 const DEFAULT_SETTINGS: SimulationSettings = {
   inputType: 'step',
@@ -27,6 +32,12 @@ const DEFAULT_SETTINGS: SimulationSettings = {
   showReference: true,
   showAnnotations: true,
 };
+
+const EXAMPLES = [
+  { id: 'fo_fast', label: 'First-order response', tip: 'Change the time constant to see how quickly the output settles.' },
+  { id: 'so_underdamped', label: 'Change damping', tip: 'Adjust the damping ratio to see how the first peak changes.' },
+  { id: 'fo_unstable', label: 'Explore instability', tip: 'Follow the positive real pole and the growing magnitude of the output.' },
+];
 
 const COMPARISON_COLORS = ['#0284C7', '#8B5CF6', '#10B981'];
 const COMPARISON_COLORS_DARK = ['#22D3EE', '#A78BFA', '#34D399'];
@@ -47,11 +58,36 @@ function describeSystemShort(cfg: SystemConfig): string {
   return `3rd Order (${cfg.thirdOrder.p1}, ${cfg.thirdOrder.complexRe}±j${cfg.thirdOrder.complexIm})`;
 }
 
+function pageFromHash(): 'home' | 'simulator' | 'theory' {
+  switch (window.location.hash) {
+    case '#theory': return 'theory';
+    case '#simulator': return 'simulator';
+    default: return 'home';
+  }
+}
+
 export default function App() {
   const [darkMode, setDarkMode] = useState(false);
+  const [mobileControlsOpen, setMobileControlsOpen] = useState(false);
+  const [guide, setGuide] = useState('');
+  const [detailedControls, setDetailedControls] = useState(false);
+  const [page, setPage] = useState(pageFromHash);
+
+  useEffect(() => {
+    const syncPage = () => {
+      setPage(pageFromHash());
+      window.scrollTo(0, 0);
+    };
+    window.addEventListener('hashchange', syncPage);
+    return () => window.removeEventListener('hashchange', syncPage);
+  }, []);
+  const navigate = (next: 'home' | 'simulator') => {
+    window.location.hash = next === 'simulator' ? 'simulator' : '';
+    setPage(next);
+    window.scrollTo(0, 0);
+  };
   const [config, setConfig] = useState<SystemConfig>(DEFAULT_SYSTEM_CONFIG);
   const [settings, setSettings] = useState<SimulationSettings>(DEFAULT_SETTINGS);
-  const [helpOpen, setHelpOpen] = useState(false);
   const [comparisonOpen, setComparisonOpen] = useState(false);
   const [comparisonOverlay, setComparisonOverlay] = useState(true);
   const [savedSystems, setSavedSystems] = useState<SavedComparisonSystem[]>([]);
@@ -102,6 +138,7 @@ export default function App() {
   const handleReset = () => {
     setConfig(DEFAULT_SYSTEM_CONFIG);
     setSettings(DEFAULT_SETTINGS);
+    setGuide('');
   };
 
   const handleSaveForComparison = () => {
@@ -134,27 +171,50 @@ export default function App() {
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-[#0B1120] text-slate-900 dark:text-slate-100 transition-colors">
       <HeaderBar
+        page={page}
+        onNavigate={navigate}
         darkMode={darkMode}
         onToggleDarkMode={() => setDarkMode((d) => !d)}
         onReset={handleReset}
-        onOpenHelp={() => setHelpOpen(true)}
         comparisonActive={comparisonOpen}
         savedCount={savedSystems.length}
         onToggleComparison={() => setComparisonOpen((v) => !v)}
       />
 
-      <main className="flex-1 w-full max-w-[1680px] mx-auto px-4 sm:px-6 py-5 space-y-5">
-        <div className="flex flex-col lg:flex-row items-start gap-5">
-          {/* Left Sidebar */}
-          <div className="w-full lg:w-[350px] xl:w-[370px] shrink-0">
-            <SystemConfigSidebar
-              config={config}
-              resolved={resolved}
-              settings={settings}
-              autoDuration={autoDuration}
-              onChangeConfig={setConfig}
-              onChangeSettings={setSettings}
-            />
+      {page === 'home' && <LandingPage settings={DEFAULT_SETTINGS} onStart={(example, previewSettings) => { setConfig(example); setSettings(previewSettings); setGuide(''); navigate('simulator'); }} />}
+      {page === 'simulator' && <main id="simulator-main" className="flex-1 w-full max-w-[1680px] mx-auto px-4 sm:px-6 py-5 space-y-5">
+        <section className="experiment-header">
+          <div>
+            <h1>Response workspace</h1>
+            <p>{['First', 'Second', 'Third'][config.order - 1]}-order system <span> / </span> {settings.inputType} input</p>
+          </div>
+          <div className="example-select">
+            <label htmlFor="experiment-example">Try an example</label>
+            <select id="experiment-example" value="" onChange={event => {
+              const example = EXAMPLES.find(item => item.id === event.target.value);
+              const preset = SYSTEM_PRESETS.find(item => item.id === example?.id);
+              if (!preset || !example) return;
+              setConfig(preset.apply(config));
+              setSettings({ ...settings, inputType: 'step' });
+              setGuide(example.tip);
+            }}>
+              <option value="" disabled>Choose an experiment</option>
+              {EXAMPLES.map(example => <option value={example.id} key={example.id}>{example.label}</option>)}
+            </select>
+            <ChevronDown size={16} aria-hidden="true" />
+          </div>
+        </section>
+        {guide && <p className="experiment-tip" role="status">{guide}</p>}
+        <div className="experiment-layout">
+          <div className="experiment-controls">
+            <button className="mobile-controls-toggle" aria-expanded={mobileControlsOpen} aria-controls="experiment-settings" onClick={() => setMobileControlsOpen(!mobileControlsOpen)}>
+              <SlidersHorizontal size={17} /> Adjust controls <ChevronDown size={16} />
+            </button>
+            <div id="experiment-settings" className={mobileControlsOpen ? 'controls-body expanded' : 'controls-body'}>
+            <div className="control-heading"><h2>Controls</h2><div className="mode-switch" aria-label="Control mode" role="group">{['Guided', 'Advanced'].map((mode, i) => <button key={mode} aria-pressed={detailedControls === Boolean(i)} onClick={() => setDetailedControls(Boolean(i))}>{mode}</button>)}</div></div>
+            {!detailedControls && <BeginnerControls config={config} settings={settings} onChangeConfig={setConfig} onChangeSettings={setSettings} />}
+            {detailedControls && <SystemConfigSidebar config={config} resolved={resolved} settings={settings} autoDuration={autoDuration} onChangeConfig={setConfig} onChangeSettings={setSettings} />}
+            <button type="button" disabled={!resolved.valid || savedSystems.length >= 3} onClick={handleSaveForComparison} className="save-experiment"><GitCompare size={16} />Save for comparison ({savedSystems.length}/3)</button></div>
           </div>
 
           {/* Main Workspace */}
@@ -162,8 +222,25 @@ export default function App() {
             <StabilityBanner resolved={resolved} />
 
             {/* Two Interactive Scientific Plots */}
-            <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-stretch">
-              <div className="xl:col-span-5">
+            <div className="experiment-plots">
+              <div className="response-pane">
+                <Suspense fallback={<p role="status" className="p-4">Loading response plot…</p>}>
+                <TimeResponsePlot
+                  result={primaryResult}
+                  settings={settings}
+                  darkMode={darkMode}
+                  onChangeSettings={setSettings}
+                  comparisonMode={showOverlay}
+                  comparisonTraces={evaluatedComparisons.map((c) => ({
+                    id: c.saved.id,
+                    label: c.saved.label,
+                    color: c.saved.color,
+                    result: c.result,
+                  }))}
+                />
+                </Suspense>
+              </div>
+              <div className="pole-pane">
                 <SPlanePlot
                   config={config}
                   resolved={resolved}
@@ -180,21 +257,6 @@ export default function App() {
                   }
                 />
               </div>
-              <div className="xl:col-span-7">
-                <TimeResponsePlot
-                  result={primaryResult}
-                  settings={settings}
-                  darkMode={darkMode}
-                  onChangeSettings={setSettings}
-                  comparisonMode={showOverlay}
-                  comparisonTraces={evaluatedComparisons.map((c) => ({
-                    id: c.saved.id,
-                    label: c.saved.label,
-                    color: c.saved.color,
-                    result: c.result,
-                  }))}
-                />
-              </div>
             </div>
 
             {comparisonOpen && (
@@ -205,6 +267,7 @@ export default function App() {
                 overlayEnabled={comparisonOverlay}
                 onToggleOverlay={() => setComparisonOverlay((v) => !v)}
                 onSaveCurrent={handleSaveForComparison}
+                onRenameSystem={(id, label) => setSavedSystems((items) => items.map((item) => item.id === id ? { ...item, label } : item))}
                 onRemoveSystem={handleRemoveComparison}
                 onClearAll={() => setSavedSystems([])}
                 onLoadSystem={handleLoadComparison}
@@ -233,9 +296,9 @@ export default function App() {
             />
           </div>
         </div>
-      </main>
+      </main>}
 
-      <HelpTheoryModal open={helpOpen} onClose={() => setHelpOpen(false)} />
+      {page === 'theory' && <TheoryPage />}
     </div>
   );
 }

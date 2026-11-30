@@ -356,10 +356,10 @@ export const TimeResponsePlot: React.FC<TimeResponsePlotProps> = ({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-            Time-Domain System Response
+            Time response
           </h2>
           <p className="text-xs text-slate-500 dark:text-slate-400 font-mono tabular-nums">
-            Horizon: 0–{result.duration.toFixed(2)} s · Δt ={' '}
+            Time shown: 0–{result.duration.toFixed(2)} s · Δt ={' '}
             {result.dt > 0 ? result.dt.toExponential(2) : '—'} s · RK4
           </p>
         </div>
@@ -378,6 +378,7 @@ export const TimeResponsePlot: React.FC<TimeResponsePlotProps> = ({
                 ? 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800/60'
                 : 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'
             }`}
+            aria-pressed={settings.showReference}
             title="Toggle reference input r(t) visibility"
           >
             {settings.showReference ? (
@@ -385,7 +386,7 @@ export const TimeResponsePlot: React.FC<TimeResponsePlotProps> = ({
             ) : (
               <EyeOff className="w-3.5 h-3.5" />
             )}
-            <span>Ref r(t)</span>
+            <span>Reference</span>
           </button>
 
           {!comparisonMode && settings.inputType === 'step' && (
@@ -402,6 +403,7 @@ export const TimeResponsePlot: React.FC<TimeResponsePlotProps> = ({
                   ? 'bg-sky-50 dark:bg-cyan-950/40 text-sky-700 dark:text-cyan-300 border-sky-200 dark:border-cyan-800/60'
                   : 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'
               }`}
+              aria-pressed={settings.showAnnotations}
               title="Toggle step metric annotations (tr, tp, ts, ±2% band)"
             >
               <Tag className="w-3.5 h-3.5" />
@@ -419,6 +421,7 @@ export const TimeResponsePlot: React.FC<TimeResponsePlotProps> = ({
             <span>Reset View</span>
           </button>
 
+          <details className="relative"><summary className="cursor-pointer rounded-lg border border-slate-200 dark:border-slate-700 px-2.5 py-1.5 text-xs font-medium">Export</summary><div className="absolute right-0 z-20 mt-1 flex gap-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-2 shadow-lg">
           <button
             type="button"
             onClick={handleExportPng}
@@ -439,7 +442,7 @@ export const TimeResponsePlot: React.FC<TimeResponsePlotProps> = ({
           >
             <FileSpreadsheet className="w-3.5 h-3.5" />
             <span>CSV</span>
-          </button>
+          </button></div></details>
         </div>
       </div>
 

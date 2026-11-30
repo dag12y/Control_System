@@ -21,6 +21,7 @@ interface ComparisonPanelProps {
   onToggleOverlay: () => void;
   onSaveCurrent: () => void;
   onRemoveSystem: (id: string) => void;
+  onRenameSystem: (id: string, label: string) => void;
   onClearAll: () => void;
   onLoadSystem: (saved: SavedComparisonSystem) => void;
   onClosePanel: () => void;
@@ -34,6 +35,7 @@ export const ComparisonPanel: React.FC<ComparisonPanelProps> = ({
   onToggleOverlay,
   onSaveCurrent,
   onRemoveSystem,
+  onRenameSystem,
   onClearAll,
   onLoadSystem,
   onClosePanel,
@@ -136,7 +138,7 @@ export const ComparisonPanel: React.FC<ComparisonPanelProps> = ({
                             className="w-2.5 h-2.5 rounded-xs shrink-0"
                             style={{ backgroundColor: saved.color }}
                           />
-                          <span>{saved.label}</span>
+                          <input aria-label="System name" value={saved.label} onChange={(e) => onRenameSystem(saved.id, e.target.value)} className="w-40 rounded border border-slate-200 dark:border-slate-700 bg-transparent px-2 py-1 font-sans" />
                         </span>
                       </td>
                       <td className="py-2.5 px-3 whitespace-nowrap font-sans">

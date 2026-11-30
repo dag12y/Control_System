@@ -556,10 +556,10 @@ export const SPlanePlot: React.FC<SPlanePlotProps> = ({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-            Pole Locations — Complex s-Plane
+            Pole map
           </h2>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Equal 1:1 axis scaling · {dragMode ? 'Drag poles to reshape dynamics' : 'Scroll to zoom, drag background to pan'}
+            Equal 1:1 axis scaling · {dragMode ? 'Drag poles to reshape dynamics' : 'Turn on Drag Poles, then move a pole to update the response'}
           </p>
         </div>
 
@@ -575,6 +575,7 @@ export const SPlanePlot: React.FC<SPlanePlotProps> = ({
                 ? 'bg-sky-600 text-white border-sky-600 dark:bg-cyan-600 dark:border-cyan-500'
                 : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-200 dark:border-slate-700'
             }`}
+            aria-pressed={dragMode}
             title="Toggle interactive pole dragging on the s-plane"
           >
             <Move className="w-3.5 h-3.5" />

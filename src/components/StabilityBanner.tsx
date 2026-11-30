@@ -27,7 +27,7 @@ export const StabilityBanner: React.FC<StabilityBannerProps> = ({
 
   const configMap = {
     asymptotically_stable: {
-      title: 'Asymptotically Stable',
+      title: 'Stable — the system settles over time',
       Icon: CheckCircle2,
       container:
         'bg-emerald-50/80 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-800/70',
@@ -36,7 +36,7 @@ export const StabilityBanner: React.FC<StabilityBannerProps> = ({
       bodyColor: 'text-emerald-800/90 dark:text-emerald-300/90',
     },
     marginally_stable: {
-      title: 'Marginally Stable (Internal Stability Only)',
+      title: 'Marginally stable — the response may keep oscillating',
       Icon: AlertTriangle,
       container:
         'bg-amber-50/80 dark:bg-amber-950/30 border-amber-200 dark:border-amber-800/70',
@@ -45,7 +45,7 @@ export const StabilityBanner: React.FC<StabilityBannerProps> = ({
       bodyColor: 'text-amber-800/90 dark:text-amber-300/90',
     },
     unstable: {
-      title: 'Unstable System',
+      title: 'Unstable — the response can grow over time',
       Icon: XOctagon,
       container:
         'bg-rose-50/80 dark:bg-rose-950/30 border-rose-200 dark:border-rose-800/70',
